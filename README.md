@@ -15,15 +15,32 @@ Proxy settings for Kendraio App are managed from the app settings page: https://
 
 ### Allowed destinations
 
-The Kendraio implementation of the proxy is very restricted by default.
-Only specified URLs are available for access. In order to use the proxy
-with a new URL, the URL must be added to the destination whitelist.
+The proxy reads its destination rules at startup. Restart the local server
+after changing either file. The following examples use reserved hostnames.
 
-The list of allowed destinations is managed in [./conf/destinationWhitelist.txt].
-One hostnames per line, with any content after the first space removed.
-This allows for any kind of additional information to be be added as comments. (Just make sure that there is no space at the beginning of your line.)
-The rule checker expects a valid hostname only. No protocols or paths are allowed.
-For allowing access to specific paths, see `pathAllowlist.json`
+For a whole host, add a hostname to
+[conf/destinationAllowlist.txt](conf/destinationAllowlist.txt). Start at
+the first column. A space separates the hostname from an optional note.
+
+```text
+assets.example.org Public assets
+```
+
+For a subset of paths, map each hostname to an array of path prefixes in
+[conf/pathAllowlist.json](conf/pathAllowlist.json). Use plain hostnames
+without a scheme, port or path in both files.
+
+```json
+{
+  "api.example.org": ["/v1/catalog/", "/v1/images/"]
+}
+```
+
+The path check uses a literal prefix. With these entries,
+`api.example.org/v1/catalog/42` matches and `api.example.org/v1/orders/42`
+does not. A matching path entry is sufficient on its own. If the same
+host appears in both files, the path restrictions still apply. Hosts
+absent from both files are rejected.
 
 ### Fly.io
 
